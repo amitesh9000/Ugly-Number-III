@@ -1,29 +1,50 @@
 class Solution {
-public:
-    int nthUglyNumber(int n, int a, int b, int c) {
+
+    public int nthUglyNumber(int n, int a, int b, int c) {
         // Precompute four LCMs so each evaluation of f(x) takes O(1) time.
-        long long lab = lcm((long long)a, (long long)b);
-        long long lac = lcm((long long)a, (long long)c);
-        long long lbc = lcm((long long)b, (long long)c);
-        long long labc = lcm(lab, (long long)c);
+        long lab = lcm(a, b);
+        long lac = lcm(a, c);
+        long lbc = lcm(b, c);
+        long labc = lcm(lab, c);
 
-        // Inclusion-exclusion: count the ugly numbers in [1, x].
-        auto countUgly = [&](long long x) -> long long {
-            return x / a + x / b + x / c - x / lab - x / lac - x / lbc +
-                   x / labc;
-        };
-
-        // Binary search for the smallest x with f(x) >= n, the n-th ugly
-        // number.
-        long long lo = 1, hi = 2000000000LL;
+        // Binary search for the smallest x with f(x) >= n, the n-th ugly number.
+        long lo = 1,
+            hi = 2000000000L;
         while (lo < hi) {
-            long long mid = lo + (hi - lo) / 2;
-            if (countUgly(mid) >= n) {
+            long mid = lo + (hi - lo) / 2;
+            if (countUgly(mid, a, b, c, lab, lac, lbc, labc) >= n) {
                 hi = mid;
             } else {
                 lo = mid + 1;
             }
         }
-        return (int)lo;
+        return (int) lo;
     }
-};
+
+    // Inclusion-exclusion: count the ugly numbers in [1, x].
+    private long countUgly(
+        long x,
+        long a,
+        long b,
+        long c,
+        long lab,
+        long lac,
+        long lbc,
+        long labc
+    ) {
+        return x / a + x / b + x / c - x / lab - x / lac - x / lbc + x / labc;
+    }
+
+    private long lcm(long x, long y) {
+        return (x / gcd(x, y)) * y;
+    }
+
+    private long gcd(long x, long y) {
+        while (y != 0) {
+            long temp = y;
+            y = x % y;
+            x = temp;
+        }
+        return x;
+    }
+}
